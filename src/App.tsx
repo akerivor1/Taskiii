@@ -3,24 +3,29 @@ import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
 import { authStrings } from './authStrings'
 import BrainDump from './BrainDump'
+import Connections from './Connections'
+import History from './History'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
+import SchedulePage from './Schedule'
 import SettingsPage from './SettingsPage'
+import { sharedText } from './shared'
 import { supabase } from './supabase'
 import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
-import { sortTasks, type SortBy, type Task } from './tasks'
+import { localDate, sortTasks, type SortBy, type Task } from './tasks'
 import { useRoute, type Route } from './useRoute'
-import { nameKey, tasksKey } from './userStorage'
-import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
+import { nameKey } from './userStorage'
+import { readStored, writeStored } from './storage'
+import { useTasks } from './useTasks'
 
 const THEME_KEY = 'taskiii.theme'
 
 export default function App({ user }: { user: User }) {
   const NAME_KEY = nameKey(user.id)
   const [lang, setLang] = useState<Lang>(() => (readStored(LANG_KEY) === 'en' ? 'en' : 'he'))
-  const { tasks, setTasks, saveFailed } = useStoredTasks(tasksKey(user.id))
+  const { tasks, setTasks, saveFailed, cloud } = useTasks(user.id)
   const [sortBy, setSortBy] = useState<SortBy>('due')
   const [filter, setFilter] = useState('')
   const [deleted, setDeleted] = useState<Task[]>([])
@@ -29,6 +34,14 @@ export default function App({ user }: { user: User }) {
   const [theme, setTheme] = useState(() => readStored(THEME_KEY) ?? 'sage')
   const [effects, setEffects] = useState(() => parseEffects(readStored(EFFECTS_KEY)))
   const [route, setRoute] = useRoute()
+  // Shared text only fills the brain dump; nothing is added until it is approved.
+  const [shared] = useState(() => sharedText(window.location.search))
+
+  useEffect(() => {
+    if (!shared) return
+    window.history.replaceState(null, '', `${window.location.pathname}#/dump`)
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  }, [shared])
   const t = strings[lang]
 
   useEffect(() => {
@@ -62,7 +75,12 @@ export default function App({ user }: { user: User }) {
   // A filter whose last task was deleted falls back to showing everything.
   const activeFilter = categories.includes(filter) ? filter : ''
   const visible = sortTasks(
-    tasks.filter((task) => !activeFilter || task.category === activeFilter),
+    // Finished tasks stay here for the rest of the day, then live in the history.
+    tasks.filter(
+      (task) =>
+        (!activeFilter || task.category === activeFilter) &&
+        (!task.done || (task.completedAt > 0 && localDate(new Date(task.completedAt)) === localDate())),
+    ),
     sortBy,
   )
 
@@ -95,7 +113,13 @@ export default function App({ user }: { user: User }) {
       goTo('tasks')
     },
   }
-  const titles: Record<Route, string> = { tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
+  const schedule = (id: string, scheduled: string) =>
+    setTasks((all) => all.map((x) => (x.id === id ? { ...x, scheduled } : x)))
+  const toggle = (id: string) =>
+    setTasks((all) =>
+      all.map((x) => (x.id === id ? { ...x, done: !x.done, completedAt: x.done ? 0 : Date.now() } : x)),
+    )
+  const titles: Record<Route, string> = { connections: t.navConnections, history: t.navHistory, schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
 
   return (
     <div className="md:flex">
@@ -154,11 +178,17 @@ export default function App({ user }: { user: User }) {
           {t.saveFailed}
         </p>
       )}
+      {cloud === 'offline' && (
+        <p role="status" className="bg-warm-soft text-warm rounded-xl p-3 text-sm">
+          {t.cloudFailed}
+        </p>
+      )}
 
       <div hidden={route !== 'dump'}>
         <BrainDump
           t={t}
           categories={categories}
+          initialText={shared}
           onApprove={(drafts) => {
             const now = Date.now()
             setTasks((all) => [
@@ -166,6 +196,8 @@ export default function App({ user }: { user: User }) {
               ...drafts.map((draft, i) => ({
                 ...draft,
                 color: '#ffffff',
+              scheduled: '',
+              completedAt: 0,
                 id: crypto.randomUUID(),
                 done: false,
                 createdAt: now + i,
@@ -182,12 +214,27 @@ export default function App({ user }: { user: User }) {
           t={t}
           categories={categories}
           onAdd={(fields) => {
-            setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now() }])
+            setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now(), completedAt: 0 }])
             setFilter('')
             goTo('tasks')
           }}
         />
       </div>
+
+      {route === 'schedule' && <SchedulePage tasks={tasks} t={t} lang={lang} onSchedule={schedule} />}
+
+      {route === 'history' && (
+        <History
+          tasks={tasks}
+          categories={categories}
+          t={t}
+          lang={lang}
+          onRestore={toggle}
+          onDelete={remove}
+        />
+      )}
+
+      {route === 'connections' && <Connections t={t} onPaste={() => goTo('dump')} />}
 
       {route === 'settings' && (
         <SettingsPage
@@ -230,7 +277,7 @@ export default function App({ user }: { user: User }) {
           </div>
 
           {visible.length === 0 ? (
-            <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{t.empty}</p>
+            <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{cloud === 'loading' ? t.loading : t.empty}</p>
           ) : (
             <ul className="space-y-2">
               {visible.map((task) => (
@@ -241,9 +288,10 @@ export default function App({ user }: { user: User }) {
                   lang={lang}
                   onToggle={(from) => {
                     if (!task.done) playEffect(effectFor(effects, task.category), from)
-                    setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
+                    toggle(task.id)
                   }}
                   onDelete={() => remove(task)}
+              onSchedule={(scheduled) => schedule(task.id, scheduled)}
                 />
               ))}
             </ul>

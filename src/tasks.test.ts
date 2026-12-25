@@ -9,6 +9,8 @@ const task = (id: string, extra: Partial<Task> = {}): Task => ({
   due: '',
   category: '',
   color: '#ffffff',
+  scheduled: '',
+  completedAt: 0,
   ...extra,
 })
 

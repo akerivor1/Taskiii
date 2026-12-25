@@ -7,21 +7,23 @@ const COLORS = ['#ffffff', '#dceadf', '#d8e9f3', '#e5e0f3', '#fbe5d3', '#f4eedc'
 type Props = {
   t: Strings
   categories: string[]
-  onAdd: (task: Pick<Task, 'title' | 'due' | 'category' | 'color'>) => void
+  onAdd: (task: Pick<Task, 'title' | 'due' | 'category' | 'color' | 'scheduled'>) => void
 }
 
 export default function AddTask({ t, categories, onAdd }: Props) {
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [category, setCategory] = useState('')
+  const [scheduled, setScheduled] = useState('')
   const [color, setColor] = useState(COLORS[0])
 
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!title.trim()) return
-    onAdd({ title: title.trim(), due, category: category.trim(), color })
+    onAdd({ title: title.trim(), due, category: category.trim(), color, scheduled })
     setTitle('')
     setDue('')
+    setScheduled('')
   }
 
   const custom = !COLORS.includes(color)
@@ -70,6 +72,16 @@ export default function AddTask({ t, categories, onAdd }: Props) {
           </datalist>
         </label>
       </div>
+
+      <label className="text-muted flex min-w-0 flex-col gap-1 text-sm">
+        {t.when}
+        <input
+          type="datetime-local"
+          className="field text-ink w-full min-w-0"
+          value={scheduled}
+          onChange={(e) => setScheduled(e.target.value)}
+        />
+      </label>
 
       <fieldset className="flex flex-wrap items-center gap-2">
         <legend className="text-muted mb-1 text-sm">{t.color}</legend>
