@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-canvas: #f4f6f1;
+  --color-card: #ffffff;
+  --color-ink: #2f3a34;
+  --color-muted: #66736b;
+  --color-line: #dfe5dc;
+  --color-sage: #52715e;
+  --color-sage-soft: #e3ece4;
+  --color-warm: #8a5a1f;
+  --color-warm-soft: #f8ecd9;
+}
+
+body {
+  @apply bg-canvas text-ink min-h-dvh antialiased;
+}
+
+/* 16px keeps iOS Safari from zooming in when a field gets focus. */
+.field {
+  @apply border-line bg-card min-h-11 rounded-xl border px-3 text-base;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
+}
