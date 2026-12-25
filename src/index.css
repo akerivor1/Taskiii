@@ -1,15 +1,37 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-canvas: #f4f6f1;
+  --font-logo: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --color-canvas: #f3f5f1;
   --color-card: #ffffff;
-  --color-ink: #2f3a34;
+  --color-ink: #232825;
   --color-muted: #66736b;
-  --color-line: #dfe5dc;
-  --color-sage: #52715e;
-  --color-sage-soft: #e3ece4;
+  --color-line: color-mix(in srgb, #4f6f5c 16%, white);
+  --color-brand: #4f6f5c;
+  --color-brand-soft: color-mix(in srgb, #4f6f5c 14%, white);
   --color-warm: #8a5a1f;
   --color-warm-soft: #f8ecd9;
+}
+
+:root[data-theme='lavender'] {
+  --color-brand: #655c8c;
+  --color-canvas: #f5f3f8;
+  --color-line: color-mix(in srgb, #655c8c 16%, white);
+  --color-brand-soft: color-mix(in srgb, #655c8c 14%, white);
+}
+
+:root[data-theme='sea'] {
+  --color-brand: #3e6b78;
+  --color-canvas: #eff5f6;
+  --color-line: color-mix(in srgb, #3e6b78 16%, white);
+  --color-brand-soft: color-mix(in srgb, #3e6b78 14%, white);
+}
+
+:root[data-theme='sand'] {
+  --color-brand: #8a5e45;
+  --color-canvas: #f8f4ee;
+  --color-line: color-mix(in srgb, #8a5e45 16%, white);
+  --color-brand-soft: color-mix(in srgb, #8a5e45 14%, white);
 }
 
 body {
@@ -22,6 +44,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-sage);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }

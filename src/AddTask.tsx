@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { Strings } from './i18n'
 import type { Task } from './tasks'
 
-const COLORS = ['#ffffff', '#e3ece4', '#e1eef5', '#ece7f6', '#fbe7dc', '#f4eedc']
+const COLORS = ['#ffffff', '#dceadf', '#d8e9f3', '#e5e0f3', '#fbe5d3', '#f4eedc']
 
 type Props = {
   t: Strings
@@ -41,7 +41,7 @@ export default function AddTask({ t, categories, onAdd }: Props) {
         <button
           type="submit"
           disabled={!title.trim()}
-          className="bg-sage min-h-11 rounded-xl px-5 font-semibold text-white disabled:opacity-50"
+          className="bg-brand min-h-11 rounded-xl px-5 font-semibold text-white disabled:opacity-50"
         >
           {t.add}
         </button>
@@ -80,7 +80,7 @@ export default function AddTask({ t, categories, onAdd }: Props) {
             onClick={() => setColor(c)}
             aria-label={t.colorNames[i]}
             aria-pressed={color === c}
-            className={`size-9 rounded-full border ${color === c ? 'border-sage ring-sage ring-2' : 'border-line'}`}
+            className={`size-9 rounded-full border ${color === c ? 'border-brand ring-brand ring-2' : 'border-line'}`}
             style={{ backgroundColor: c }}
           />
         ))}
@@ -90,7 +90,7 @@ export default function AddTask({ t, categories, onAdd }: Props) {
           onChange={(e) => setColor(e.target.value)}
           aria-label={t.customColor}
           title={t.customColor}
-          className={`h-9 w-12 cursor-pointer rounded-lg ${custom ? 'ring-sage ring-2' : ''}`}
+          className={`h-9 w-12 cursor-pointer rounded-lg ${custom ? 'ring-brand ring-2' : ''}`}
         />
       </fieldset>
     </form>
