@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Strings } from './i18n'
 import { parseDump, type Draft } from './parseDump'
 
@@ -9,7 +9,6 @@ type Props = {
 }
 
 export default function BrainDump({ t, categories, onApprove }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [text, setText] = useState('')
   const [drafts, setDrafts] = useState<(Draft & { key: number })[] | null>(null)
 
@@ -21,27 +20,14 @@ export default function BrainDump({ t, categories, onApprove }: Props) {
     onApprove(ready.map(({ title, due, category }) => ({ title: title.trim(), due, category })))
     setText('')
     setDrafts(null)
-    dialog.current?.close()
   }
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => dialog.current?.showModal()}
-        className="bg-brand-soft w-full cursor-pointer rounded-2xl p-4 text-start"
-      >
-        <span className="text-brand block text-lg font-semibold">{t.dumpTitle}</span>
-        <span className="text-muted block text-sm">{t.dumpSubtitle}</span>
-      </button>
-
-      <dialog
-        ref={dialog}
-        aria-label={t.dumpTitle}
-        className="bg-card text-ink m-auto w-[min(32rem,calc(100vw-2rem))] rounded-3xl p-4 backdrop:bg-black/30"
-      >
-        <div className="space-y-3">
-          <h2 className="text-brand text-xl font-semibold">{drafts ? t.dumpReview : t.dumpTitle}</h2>
+    <section className="border-line bg-card space-y-3 rounded-3xl border p-4 shadow-sm">
+      <div>
+        <h2 className="text-brand-ink text-xl font-semibold">{drafts ? t.dumpReview : t.dumpTitle}</h2>
+        {!drafts && <p className="text-muted text-sm">{t.dumpSubtitle}</p>}
+      </div>
 
           {drafts === null ? (
             <textarea
@@ -94,9 +80,6 @@ export default function BrainDump({ t, categories, onApprove }: Props) {
           )}
 
           <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => dialog.current?.close()} className="field cursor-pointer">
-              {t.close}
-            </button>
             {drafts && (
               <button type="button" onClick={() => setDrafts(null)} className="field cursor-pointer">
                 {t.dumpBack}
@@ -110,13 +93,11 @@ export default function BrainDump({ t, categories, onApprove }: Props) {
                   ? approve
                   : () => setDrafts(parseDump(text, categories).map((d, key) => ({ ...d, key })))
               }
-              className="bg-brand min-h-11 cursor-pointer rounded-xl px-5 font-semibold text-white disabled:opacity-50"
+              className="bg-brand min-h-11 cursor-pointer rounded-xl px-5 font-semibold text-ink disabled:opacity-50"
             >
               {drafts ? t.dumpApprove(ready.length) : t.dumpSort}
             </button>
           </div>
-        </div>
-      </dialog>
-    </>
+    </section>
   )
 }

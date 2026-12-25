@@ -25,8 +25,8 @@ export default function EffectSettings({ t, categories, settings, onChange }: Pr
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-muted mb-2 px-3 text-sm font-semibold">{t.effects}</legend>
-      <label className="flex items-center justify-between gap-2 px-3 text-sm">
+      <legend className="text-muted mb-2 text-sm font-semibold">{t.effects}</legend>
+      <label className="flex items-center justify-between gap-2 text-sm">
         {t.effectAll}
         <select
           className="field w-36"
@@ -42,10 +42,10 @@ export default function EffectSettings({ t, categories, settings, onChange }: Pr
       </label>
       {categories.length > 0 && (
         <details>
-          <summary className="min-h-11 cursor-pointer px-3 py-2 text-sm">{t.effectByCategory}</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-sm">{t.effectByCategory}</summary>
           <div className="space-y-2">
             {categories.map((category) => (
-              <label key={category} className="flex items-center justify-between gap-2 px-3 text-sm">
+              <label key={category} className="flex items-center justify-between gap-2 text-sm">
                 <bdi className="min-w-0 truncate">{category}</bdi>
                 <select
                   className="field w-36 shrink-0"

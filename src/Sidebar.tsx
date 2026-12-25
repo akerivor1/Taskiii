@@ -1,32 +1,28 @@
-import type { EffectSettings as Effects } from './effects'
-import EffectSettings from './EffectSettings'
 import type { Strings } from './i18n'
 import Logo from './Logo'
-
-export const THEMES = [
-  { id: 'sage', color: '#4f6f5c' },
-  { id: 'lavender', color: '#655c8c' },
-  { id: 'sea', color: '#3e6b78' },
-  { id: 'sand', color: '#8a5e45' },
-]
+import Avatar from './Avatar'
+import type { Route } from './useRoute'
 
 type Props = {
   t: Strings
   name: string
-  onName: (name: string) => void
+  route: Route
+  onRoute: (route: Route) => void
   categories: { name: string; open: number }[]
   totalOpen: number
   filter: string
   onFilter: (category: string) => void
-  onSwitchLang: () => void
-  theme: string
-  onTheme: (theme: string) => void
-  effects: Effects
-  onEffects: (effects: Effects) => void
 }
 
-export default function Sidebar({ t, name, onName, categories, totalOpen, filter, onFilter, onSwitchLang, theme, onTheme, effects, onEffects }: Props) {
-  const initial = [...name.trim()][0]?.toUpperCase()
+const row = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-start'
+const look = (active: boolean) => (active ? 'bg-brand font-semibold' : 'hover:bg-brand-soft')
+
+export default function Sidebar({ t, name, route, onRoute, categories, totalOpen, filter, onFilter }: Props) {
+  const pages: { route: Route; icon: string; label: string }[] = [
+    { route: 'tasks', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', label: t.navTasks },
+    { route: 'add', icon: 'M12 5v14M5 12h14', label: t.newTask },
+    { route: 'dump', icon: 'M5 5h14v10H10l-5 4z', label: t.navDump },
+  ]
   const items = [{ value: '', label: t.all, open: totalOpen }].concat(
     categories.map((c) => ({ value: c.name, label: c.name, open: c.open })),
   )
@@ -35,30 +31,25 @@ export default function Sidebar({ t, name, onName, categories, totalOpen, filter
     <div className="flex min-h-full flex-col gap-6 p-4">
       <Logo className="text-3xl" />
 
-      <section aria-label={t.profile} className="bg-brand-soft flex items-center gap-3 rounded-3xl p-3">
-        <span
-          aria-hidden="true"
-          className="bg-brand font-logo grid size-12 shrink-0 place-items-center rounded-full text-xl text-white"
-        >
-          {initial ?? (
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5" strokeLinecap="round" />
-            </svg>
-          )}
-        </span>
-        <label className="text-muted flex min-w-0 flex-1 flex-col gap-1.5 text-xs">
-          {t.yourName}
-          <input
-            className="field text-ink w-full min-w-0"
-            dir="auto"
-            value={name}
-            onChange={(e) => onName(e.target.value)}
-            placeholder={t.namePlaceholder}
-            maxLength={30}
-          />
-        </label>
-      </section>
+      <nav aria-label={t.menu}>
+        <ul className="space-y-1">
+          {pages.map((page) => (
+            <li key={page.route}>
+              <button
+                type="button"
+                onClick={() => onRoute(page.route)}
+                aria-current={route === page.route ? 'page' : undefined}
+                className={`${row} ${look(route === page.route)}`}
+              >
+                <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d={page.icon} strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {page.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <nav aria-label={t.filter}>
         <h2 className="text-muted mb-2 px-3 text-sm font-semibold">{t.categories}</h2>
@@ -68,41 +59,28 @@ export default function Sidebar({ t, name, onName, categories, totalOpen, filter
               <button
                 type="button"
                 onClick={() => onFilter(item.value)}
-                aria-current={filter === item.value ? 'true' : undefined}
-                className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3 text-start ${
-                  filter === item.value ? 'bg-brand text-white' : 'hover:bg-brand-soft'
-                }`}
+                aria-current={route === 'tasks' && filter === item.value ? 'true' : undefined}
+                className={`${row} justify-between ${route === 'tasks' && filter === item.value ? 'bg-brand-soft font-semibold' : 'hover:bg-brand-soft'}`}
               >
                 <bdi className="min-w-0 truncate">{item.label}</bdi>
-                <span className="text-sm opacity-80">{item.open}</span>
+                <span className="text-muted text-sm">{item.open}</span>
               </button>
             </li>
           ))}
         </ul>
       </nav>
 
-      <EffectSettings t={t} categories={categories.map((c) => c.name)} settings={effects} onChange={onEffects} />
-
-      <fieldset className="mt-auto">
-        <legend className="text-muted mb-2 px-3 text-sm font-semibold">{t.theme}</legend>
-        <div className="flex gap-3 px-3">
-          {THEMES.map((option, i) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => onTheme(option.id)}
-              aria-label={t.themeNames[i]}
-              title={t.themeNames[i]}
-              aria-pressed={theme === option.id}
-              className={`size-10 cursor-pointer rounded-full ${theme === option.id ? 'ring-ink ring-2 ring-offset-2' : ''}`}
-              style={{ backgroundColor: option.color }}
-            />
-          ))}
-        </div>
-      </fieldset>
-
-      <button type="button" onClick={onSwitchLang} className="field cursor-pointer text-sm">
-        {t.switchTo}
+      <button
+        type="button"
+        onClick={() => onRoute('settings')}
+        aria-current={route === 'settings' ? 'page' : undefined}
+        className={`${row} mt-auto py-2 ${look(route === 'settings')}`}
+      >
+        <Avatar name={name} />
+        <span className="min-w-0">
+          <bdi className="block truncate">{name.trim() || t.profile}</bdi>
+          <span className="text-muted block text-xs">{t.settings}</span>
+        </span>
       </button>
     </div>
   )

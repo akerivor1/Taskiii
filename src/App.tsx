@@ -4,9 +4,11 @@ import BrainDump from './BrainDump'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
+import SettingsPage from './SettingsPage'
 import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
 import { sortTasks, type SortBy, type Task } from './tasks'
+import { useRoute, type Route } from './useRoute'
 import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
 
 const NAME_KEY = 'taskiii.name'
@@ -22,6 +24,7 @@ export default function App() {
   const drawer = useRef<HTMLDialogElement>(null)
   const [theme, setTheme] = useState(() => readStored(THEME_KEY) ?? 'sage')
   const [effects, setEffects] = useState(() => parseEffects(readStored(EFFECTS_KEY)))
+  const [route, setRoute] = useRoute()
   const t = strings[lang]
 
   useEffect(() => {
@@ -71,23 +74,24 @@ export default function App() {
   }
 
   const openIn = (list: Task[]) => list.filter((task) => !task.done).length
+  const goTo = (next: Route) => {
+    drawer.current?.close()
+    setRoute(next)
+  }
   const sidebar = {
     t,
     name,
-    onName: setName,
+    route,
+    onRoute: goTo,
     categories: categories.map((c) => ({ name: c, open: openIn(tasks.filter((task) => task.category === c)) })),
     totalOpen: openIn(tasks),
     filter: activeFilter,
     onFilter: (category: string) => {
       setFilter(category)
-      drawer.current?.close()
+      goTo('tasks')
     },
-    onSwitchLang: () => setLang(lang === 'he' ? 'en' : 'he'),
-    theme,
-    onTheme: setTheme,
-    effects,
-    onEffects: setEffects,
   }
+  const titles: Record<Route, string> = { tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
 
   return (
     <div className="md:flex">
@@ -132,9 +136,9 @@ export default function App() {
           <h1 className="text-3xl md:hidden">
             <Logo />
           </h1>
-          <p className="text-muted text-sm md:text-lg">{t.subtitle}</p>
-          {activeFilter && (
-            <p dir="auto" className="text-brand font-semibold">
+          <h2 className="text-muted md:text-ink md:text-2xl md:font-semibold">{titles[route]}</h2>
+          {route === 'tasks' && activeFilter && (
+            <p dir="auto" className="text-brand-ink font-semibold">
               {activeFilter}
             </p>
           )}
@@ -147,76 +151,110 @@ export default function App() {
         </p>
       )}
 
-      <BrainDump
-        t={t}
-        categories={categories}
-        onApprove={(drafts) => {
-          const now = Date.now()
-          setTasks((all) => [
-            ...all,
-            ...drafts.map((draft, i) => ({
-              ...draft,
-              color: '#ffffff',
-              id: crypto.randomUUID(),
-              done: false,
-              createdAt: now + i,
-            })),
-          ])
-          setFilter('')
-        }}
-      />
-
-      <AddTask
-        t={t}
-        categories={categories}
-        onAdd={(fields) => {
-          setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now() }])
-          setFilter('')
-        }}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted text-sm" aria-live="polite">
-          {t.openCount(openIn(visible))}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <select
-            className="field text-sm"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortBy)}
-            aria-label={t.sort}
-          >
-            <option value="due">{t.sortDue}</option>
-            <option value="oldest">{t.sortOldest}</option>
-            <option value="newest">{t.sortNewest}</option>
-          </select>
-        </div>
+      <div hidden={route !== 'dump'}>
+        <BrainDump
+          t={t}
+          categories={categories}
+          onApprove={(drafts) => {
+            const now = Date.now()
+            setTasks((all) => [
+              ...all,
+              ...drafts.map((draft, i) => ({
+                ...draft,
+                color: '#ffffff',
+                id: crypto.randomUUID(),
+                done: false,
+                createdAt: now + i,
+              })),
+            ])
+            setFilter('')
+            goTo('tasks')
+          }}
+        />
       </div>
 
-      {visible.length === 0 ? (
-        <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{t.empty}</p>
-      ) : (
-        <ul className="space-y-2">
-          {visible.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              t={t}
-              lang={lang}
-              onToggle={(from) => {
-                if (!task.done) playEffect(effectFor(effects, task.category), from)
-                setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
-              }}
-              onDelete={() => remove(task)}
-            />
-          ))}
-        </ul>
+      <div hidden={route !== 'add'}>
+        <AddTask
+          t={t}
+          categories={categories}
+          onAdd={(fields) => {
+            setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now() }])
+            setFilter('')
+            goTo('tasks')
+          }}
+        />
+      </div>
+
+      {route === 'settings' && (
+        <SettingsPage
+          t={t}
+          name={name}
+          onName={setName}
+          theme={theme}
+          onTheme={setTheme}
+          categories={categories}
+          effects={effects}
+          onEffects={setEffects}
+          onSwitchLang={() => setLang(lang === 'he' ? 'en' : 'he')}
+        />
+      )}
+
+      {route === 'tasks' && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted text-sm" aria-live="polite">
+              {t.openCount(openIn(visible))}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <select
+                className="field text-sm"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortBy)}
+                aria-label={t.sort}
+              >
+                <option value="due">{t.sortDue}</option>
+                <option value="oldest">{t.sortOldest}</option>
+                <option value="newest">{t.sortNewest}</option>
+              </select>
+            </div>
+          </div>
+
+          {visible.length === 0 ? (
+            <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{t.empty}</p>
+          ) : (
+            <ul className="space-y-2">
+              {visible.map((task) => (
+                <TaskItem
+                  key={task.id}
+                  task={task}
+                  t={t}
+                  lang={lang}
+                  onToggle={(from) => {
+                    if (!task.done) playEffect(effectFor(effects, task.category), from)
+                    setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
+                  }}
+                  onDelete={() => remove(task)}
+                />
+              ))}
+            </ul>
+          )}
+
+          <button
+            type="button"
+            onClick={() => goTo('add')}
+            aria-label={t.newTask}
+            title={t.newTask}
+            className="bg-brand fixed end-4 bottom-4 grid size-14 cursor-pointer place-items-center rounded-full text-3xl shadow-lg"
+          >
+            +
+          </button>
+        </>
       )}
 
       {deleted.length > 0 && (
         <div
           role="status"
-          className="bg-ink fixed inset-x-4 bottom-4 mx-auto flex max-w-sm items-center justify-between rounded-xl px-4 py-2 text-white shadow-lg"
+          className="bg-ink fixed inset-x-4 bottom-20 mx-auto flex max-w-sm items-center justify-between rounded-xl px-4 py-2 text-white shadow-lg"
         >
           <span>{t.deleted}</span>
           <button type="button" onClick={undo} className="min-h-11 cursor-pointer px-3 font-semibold underline">
