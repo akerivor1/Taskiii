@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
 import { authStrings } from './authStrings'
 import BrainDump from './BrainDump'
+import Connections from './Connections'
 import History from './History'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
@@ -118,7 +119,7 @@ export default function App({ user }: { user: User }) {
     setTasks((all) =>
       all.map((x) => (x.id === id ? { ...x, done: !x.done, completedAt: x.done ? 0 : Date.now() } : x)),
     )
-  const titles: Record<Route, string> = { history: t.navHistory, schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
+  const titles: Record<Route, string> = { connections: t.navConnections, history: t.navHistory, schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
 
   return (
     <div className="md:flex">
@@ -232,6 +233,8 @@ export default function App({ user }: { user: User }) {
           onDelete={remove}
         />
       )}
+
+      {route === 'connections' && <Connections t={t} onPaste={() => goTo('dump')} />}
 
       {route === 'settings' && (
         <SettingsPage

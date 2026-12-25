@@ -24,6 +24,7 @@ export default function Sidebar({ t, name, route, onRoute, categories, totalOpen
     { route: 'history', icon: 'M5 12l5 5 9-10', label: t.navHistory },
     { route: 'add', icon: 'M12 5v14M5 12h14', label: t.newTask },
     { route: 'dump', icon: 'M5 5h14v10H10l-5 4z', label: t.navDump },
+    { route: 'connections', icon: 'M9 15l6-6M10 6l2-2a4 4 0 016 6l-2 2M14 18l-2 2a4 4 0 01-6-6l2-2', label: t.navConnections },
   ]
   const items = [{ value: '', label: t.all, open: totalOpen }].concat(
     categories.map((c) => ({ value: c.name, label: c.name, open: c.open })),
