@@ -1,5 +1,5 @@
 import type { Lang, Strings } from './i18n'
-import { localDate, type Task } from './tasks'
+import { localDate, textOn, type Task } from './tasks'
 
 type Props = {
   task: Task
@@ -7,12 +7,6 @@ type Props = {
   lang: Lang
   onToggle: (from: Element) => void
   onDelete: () => void
-}
-
-/** Dark or light text, whichever reads better on a user-picked background. */
-function textOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#2f3633' : '#ffffff'
 }
 
 export default function TaskItem({ task, t, lang, onToggle, onDelete }: Props) {
