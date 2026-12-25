@@ -52,6 +52,8 @@ const he = {
   undo: 'ביטול',
   today: 'היום',
   passed: 'המועד עבר',
+  loading: 'טוען את המשימות…',
+  cloudFailed: 'אין כרגע חיבור לענן. השינויים נשמרים במכשיר ויישלחו כשהחיבור יחזור.',
   saveFailed: 'לא הצלחנו לשמור בדפדפן. השינויים יימחקו בסגירת העמוד.',
 }
 
@@ -105,6 +107,8 @@ const en: typeof he = {
   undo: 'Undo',
   today: 'Today',
   passed: 'Date passed',
+  loading: 'Loading tasks…',
+  cloudFailed: 'No connection to the cloud right now. Changes are kept on this device and will be sent later.',
   saveFailed: 'Could not save in this browser. Changes will be lost when you close the page.',
 }
 

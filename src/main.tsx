@@ -5,7 +5,7 @@ import '@fontsource/fredoka/600.css'
 import App from './App'
 import AuthGate from './AuthGate'
 import './index.css'
-import { readStored } from './useStoredTasks'
+import { readStored } from './storage'
 
 // Applied here so the sign-in screen already uses the chosen colors.
 document.documentElement.dataset.theme = readStored('taskiii.theme') ?? 'sage'

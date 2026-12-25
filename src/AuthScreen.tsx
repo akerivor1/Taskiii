@@ -3,7 +3,7 @@ import { authStrings, type AuthStrings } from './authStrings'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
 import { linkError, supabase } from './supabase'
-import { readStored, writeStored } from './useStoredTasks'
+import { readStored, writeStored } from './storage'
 
 export type Mode = 'login' | 'signup' | 'forgot' | 'newPassword'
 

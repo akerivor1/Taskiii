@@ -12,15 +12,16 @@ import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
 import { sortTasks, type SortBy, type Task } from './tasks'
 import { useRoute, type Route } from './useRoute'
-import { nameKey, tasksKey } from './userStorage'
-import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
+import { nameKey } from './userStorage'
+import { readStored, writeStored } from './storage'
+import { useTasks } from './useTasks'
 
 const THEME_KEY = 'taskiii.theme'
 
 export default function App({ user }: { user: User }) {
   const NAME_KEY = nameKey(user.id)
   const [lang, setLang] = useState<Lang>(() => (readStored(LANG_KEY) === 'en' ? 'en' : 'he'))
-  const { tasks, setTasks, saveFailed } = useStoredTasks(tasksKey(user.id))
+  const { tasks, setTasks, saveFailed, cloud } = useTasks(user.id)
   const [sortBy, setSortBy] = useState<SortBy>('due')
   const [filter, setFilter] = useState('')
   const [deleted, setDeleted] = useState<Task[]>([])
@@ -154,6 +155,11 @@ export default function App({ user }: { user: User }) {
           {t.saveFailed}
         </p>
       )}
+      {cloud === 'offline' && (
+        <p role="status" className="bg-warm-soft text-warm rounded-xl p-3 text-sm">
+          {t.cloudFailed}
+        </p>
+      )}
 
       <div hidden={route !== 'dump'}>
         <BrainDump
@@ -230,7 +236,7 @@ export default function App({ user }: { user: User }) {
           </div>
 
           {visible.length === 0 ? (
-            <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{t.empty}</p>
+            <p className="border-line text-muted rounded-2xl border border-dashed p-8 text-center">{cloud === 'loading' ? t.loading : t.empty}</p>
           ) : (
             <ul className="space-y-2">
               {visible.map((task) => (
