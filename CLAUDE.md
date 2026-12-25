@@ -67,6 +67,7 @@ npm run build
 - `src/useTasks.ts`, `src/sync.ts`: שמירה בענן עם עותק במכשיר.
 - `src/parseDump.ts`: "שפכתי הכל". מזהה רק מילים מסוימות, זו לא בינה מלאכותית.
 - `supabase/tasks.sql`: טבלת המשימות וההרשאות.
+- התראות: `supabase/notifications.sql`, `supabase/cron.sql`, `supabase/functions/reminders` (מודבקת ידנית בלוח הבקרה של Supabase, אז כל שינוי בה דורש הדבקה מחדש), `public/sw.js`.
 
 ## מסד הנתונים
 

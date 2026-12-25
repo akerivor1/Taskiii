@@ -4,6 +4,8 @@
 
 הרשמה והתחברות דרך Supabase. המשימות נשמרות ב-Supabase (הגדרת הטבלה: `supabase/tasks.sql`), עם עותק במכשיר.
 
+התראות: `supabase/notifications.sql`, אז פריסת `supabase/functions/reminders` (בלי Verify JWT), ואז `supabase/cron.sql`.
+
 ## הרצה
 
 ```bash

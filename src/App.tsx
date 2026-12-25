@@ -10,6 +10,7 @@ import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
 import SchedulePage from './Schedule'
 import SettingsPage from './SettingsPage'
+import { unsubscribe } from './push'
 import { sharedText } from './shared'
 import { supabase } from './supabase'
 import Sidebar from './Sidebar'
@@ -239,6 +240,7 @@ export default function App({ user }: { user: User }) {
       {route === 'settings' && (
         <SettingsPage
           t={t}
+          lang={lang}
           name={name}
           onName={setName}
           theme={theme}
@@ -249,9 +251,11 @@ export default function App({ user }: { user: User }) {
           onSwitchLang={() => setLang(lang === 'he' ? 'en' : 'he')}
           auth={authStrings[lang]}
           email={user.email ?? ''}
-          onSignOut={() => {
+          onSignOut={async () => {
             window.location.hash = ''
-            void supabase.auth.signOut({ scope: 'local' })
+            // Reminders must not keep arriving for an account that left this device.
+            await unsubscribe().catch(() => {})
+            await supabase.auth.signOut({ scope: 'local' })
           }}
         />
       )}

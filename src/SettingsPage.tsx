@@ -2,11 +2,13 @@ import type { AuthStrings } from './authStrings'
 import Avatar from './Avatar'
 import type { EffectSettings as Effects } from './effects'
 import EffectSettings from './EffectSettings'
-import type { Strings } from './i18n'
+import type { Lang, Strings } from './i18n'
+import NotificationSettings from './NotificationSettings'
 import { THEMES } from './themes'
 
 type Props = {
   t: Strings
+  lang: Lang
   name: string
   onName: (name: string) => void
   theme: string
@@ -65,6 +67,10 @@ export default function SettingsPage(props: Props) {
 
       <div className={card}>
         <EffectSettings t={t} categories={props.categories} settings={props.effects} onChange={props.onEffects} />
+      </div>
+
+      <div className={card}>
+        <NotificationSettings t={t} lang={props.lang} />
       </div>
 
       <button type="button" onClick={props.onSwitchLang} className="field w-full cursor-pointer">
