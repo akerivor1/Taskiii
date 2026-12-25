@@ -1,0 +1,98 @@
+import { useState, type FormEvent } from 'react'
+import type { Strings } from './i18n'
+import type { Task } from './tasks'
+
+const COLORS = ['#ffffff', '#e3ece4', '#e1eef5', '#ece7f6', '#fbe7dc', '#f4eedc']
+
+type Props = {
+  t: Strings
+  categories: string[]
+  onAdd: (task: Pick<Task, 'title' | 'due' | 'category' | 'color'>) => void
+}
+
+export default function AddTask({ t, categories, onAdd }: Props) {
+  const [title, setTitle] = useState('')
+  const [due, setDue] = useState('')
+  const [category, setCategory] = useState('')
+  const [color, setColor] = useState(COLORS[0])
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!title.trim()) return
+    onAdd({ title: title.trim(), due, category: category.trim(), color })
+    setTitle('')
+    setDue('')
+  }
+
+  const custom = !COLORS.includes(color)
+
+  return (
+    <form onSubmit={submit} className="border-line bg-card space-y-3 rounded-2xl border p-4 shadow-sm">
+      <div className="flex gap-2">
+        <input
+          className="field min-w-0 flex-1"
+          dir="auto"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={t.placeholder}
+          aria-label={t.newTask}
+          maxLength={200}
+        />
+        <button
+          type="submit"
+          disabled={!title.trim()}
+          className="bg-sage min-h-11 rounded-xl px-5 font-semibold text-white disabled:opacity-50"
+        >
+          {t.add}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="text-muted flex min-w-0 flex-col gap-1 text-sm">
+          {t.due}
+          <input type="date" className="field text-ink w-full min-w-0" value={due} onChange={(e) => setDue(e.target.value)} />
+        </label>
+        <label className="text-muted flex min-w-0 flex-col gap-1 text-sm">
+          {t.category}
+          <input
+            className="field text-ink w-full min-w-0"
+            dir="auto"
+            list="categories"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder={t.categoryHint}
+            maxLength={40}
+          />
+          <datalist id="categories">
+            {categories.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+        </label>
+      </div>
+
+      <fieldset className="flex flex-wrap items-center gap-2">
+        <legend className="text-muted mb-1 text-sm">{t.color}</legend>
+        {COLORS.map((c, i) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setColor(c)}
+            aria-label={t.colorNames[i]}
+            aria-pressed={color === c}
+            className={`size-9 rounded-full border ${color === c ? 'border-sage ring-sage ring-2' : 'border-line'}`}
+            style={{ backgroundColor: c }}
+          />
+        ))}
+        <input
+          type="color"
+          value={color}
+          onChange={(e) => setColor(e.target.value)}
+          aria-label={t.customColor}
+          title={t.customColor}
+          className={`h-9 w-12 cursor-pointer rounded-lg ${custom ? 'ring-sage ring-2' : ''}`}
+        />
+      </fieldset>
+    </form>
+  )
+}

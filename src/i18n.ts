@@ -1,0 +1,66 @@
+export type Lang = 'he' | 'en'
+
+export const LANG_KEY = 'taskiii.lang'
+
+const he = {
+  subtitle: 'צעד אחד בכל פעם',
+  switchTo: 'English',
+  newTask: 'משימה חדשה',
+  placeholder: 'מה צריך לעשות?',
+  add: 'הוספה',
+  due: 'דדליין',
+  category: 'קטגוריה',
+  categoryHint: 'למשל: סטטיסטיקה',
+  color: 'צבע',
+  colorNames: ['לבן', 'מרווה', 'תכלת', 'לבנדר', 'אפרסק', 'חול'],
+  customColor: 'צבע אישי',
+  filter: 'סינון לפי קטגוריה',
+  all: 'הכול',
+  sort: 'מיון',
+  sortDue: 'לפי דדליין',
+  sortOldest: 'הישנות קודם',
+  sortNewest: 'החדשות קודם',
+  openCount: (n: number) => (n === 1 ? 'משימה פתוחה אחת' : `${n} משימות פתוחות`),
+  empty: 'אין כאן משימות כרגע. אפשר להוסיף אחת למעלה.',
+  markDone: 'סימון כבוצע',
+  markOpen: 'ביטול סימון',
+  remove: 'מחיקה',
+  deleted: 'המשימה נמחקה',
+  undo: 'ביטול',
+  today: 'היום',
+  passed: 'המועד עבר',
+  saveFailed: 'לא הצלחנו לשמור בדפדפן. השינויים יימחקו בסגירת העמוד.',
+}
+
+const en: typeof he = {
+  subtitle: 'One step at a time',
+  switchTo: 'עברית',
+  newTask: 'New task',
+  placeholder: 'What needs doing?',
+  add: 'Add',
+  due: 'Deadline',
+  category: 'Category',
+  categoryHint: 'e.g. Statistics',
+  color: 'Color',
+  colorNames: ['White', 'Sage', 'Sky', 'Lavender', 'Peach', 'Sand'],
+  customColor: 'Custom color',
+  filter: 'Filter by category',
+  all: 'All',
+  sort: 'Sort',
+  sortDue: 'By deadline',
+  sortOldest: 'Oldest first',
+  sortNewest: 'Newest first',
+  openCount: (n: number) => (n === 1 ? '1 open task' : `${n} open tasks`),
+  empty: 'Nothing here right now. Add a task above.',
+  markDone: 'Mark as done',
+  markOpen: 'Mark as not done',
+  remove: 'Delete',
+  deleted: 'Task deleted',
+  undo: 'Undo',
+  today: 'Today',
+  passed: 'Date passed',
+  saveFailed: 'Could not save in this browser. Changes will be lost when you close the page.',
+}
+
+export const strings = { he, en }
+export type Strings = typeof he
