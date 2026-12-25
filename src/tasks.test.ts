@@ -10,6 +10,7 @@ const task = (id: string, extra: Partial<Task> = {}): Task => ({
   category: '',
   color: '#ffffff',
   scheduled: '',
+  completedAt: 0,
   ...extra,
 })
 

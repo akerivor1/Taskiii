@@ -5,10 +5,14 @@ import { parseTasks, type Task } from './tasks'
 import { readStored, writeStored } from './storage'
 import { tasksKey } from './userStorage'
 
-type Row = Omit<Task, 'createdAt'> & { created_at: number }
+type Row = Omit<Task, 'createdAt' | 'completedAt'> & { created_at: number; completed_at: number }
 
-const toRow = ({ createdAt, ...task }: Task): Row => ({ ...task, created_at: createdAt })
-const fromRow = ({ id, title, done, created_at, due, category, color, scheduled }: Row): Task => ({
+const toRow = ({ createdAt, completedAt, ...task }: Task): Row => ({
+  ...task,
+  created_at: createdAt,
+  completed_at: completedAt,
+})
+const fromRow = ({ id, title, done, created_at, due, category, color, scheduled, completed_at }: Row): Task => ({
   id,
   title,
   done,
@@ -17,6 +21,7 @@ const fromRow = ({ id, title, done, created_at, due, category, color, scheduled 
   category,
   color,
   scheduled: scheduled ?? '',
+  completedAt: completed_at ?? 0,
 })
 
 const PAGE = 1000

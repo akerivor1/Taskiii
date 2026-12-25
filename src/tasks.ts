@@ -9,6 +9,8 @@ export type Task = {
   color: string
   /** Local date and time, YYYY-MM-DDTHH:mm, or '' when not planned. */
   scheduled: string
+  /** When it was marked done, in milliseconds; 0 when open or unknown. */
+  completedAt: number
 }
 
 export type SortBy = 'due' | 'oldest' | 'newest'
@@ -34,7 +36,11 @@ export function parseTasks(raw: string | null): Task[] {
     const data: unknown = JSON.parse(raw ?? '[]')
     // Tasks saved before scheduling existed have no such field.
     return Array.isArray(data)
-      ? data.filter(isTask).map((t) => ({ ...t, scheduled: typeof t.scheduled === 'string' ? t.scheduled : '' }))
+      ? data.filter(isTask).map((t) => ({
+          ...t,
+          scheduled: typeof t.scheduled === 'string' ? t.scheduled : '',
+          completedAt: typeof t.completedAt === 'number' ? t.completedAt : 0,
+        }))
       : []
   } catch {
     return []

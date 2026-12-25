@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
 import { authStrings } from './authStrings'
 import BrainDump from './BrainDump'
+import History from './History'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
@@ -12,7 +13,7 @@ import { sharedText } from './shared'
 import { supabase } from './supabase'
 import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
-import { sortTasks, type SortBy, type Task } from './tasks'
+import { localDate, sortTasks, type SortBy, type Task } from './tasks'
 import { useRoute, type Route } from './useRoute'
 import { nameKey } from './userStorage'
 import { readStored, writeStored } from './storage'
@@ -73,7 +74,12 @@ export default function App({ user }: { user: User }) {
   // A filter whose last task was deleted falls back to showing everything.
   const activeFilter = categories.includes(filter) ? filter : ''
   const visible = sortTasks(
-    tasks.filter((task) => !activeFilter || task.category === activeFilter),
+    // Finished tasks stay here for the rest of the day, then live in the history.
+    tasks.filter(
+      (task) =>
+        (!activeFilter || task.category === activeFilter) &&
+        (!task.done || (task.completedAt > 0 && localDate(new Date(task.completedAt)) === localDate())),
+    ),
     sortBy,
   )
 
@@ -108,7 +114,11 @@ export default function App({ user }: { user: User }) {
   }
   const schedule = (id: string, scheduled: string) =>
     setTasks((all) => all.map((x) => (x.id === id ? { ...x, scheduled } : x)))
-  const titles: Record<Route, string> = { schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
+  const toggle = (id: string) =>
+    setTasks((all) =>
+      all.map((x) => (x.id === id ? { ...x, done: !x.done, completedAt: x.done ? 0 : Date.now() } : x)),
+    )
+  const titles: Record<Route, string> = { history: t.navHistory, schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
 
   return (
     <div className="md:flex">
@@ -186,6 +196,7 @@ export default function App({ user }: { user: User }) {
                 ...draft,
                 color: '#ffffff',
               scheduled: '',
+              completedAt: 0,
                 id: crypto.randomUUID(),
                 done: false,
                 createdAt: now + i,
@@ -202,7 +213,7 @@ export default function App({ user }: { user: User }) {
           t={t}
           categories={categories}
           onAdd={(fields) => {
-            setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now() }])
+            setTasks((all) => [...all, { ...fields, id: crypto.randomUUID(), done: false, createdAt: Date.now(), completedAt: 0 }])
             setFilter('')
             goTo('tasks')
           }}
@@ -210,6 +221,17 @@ export default function App({ user }: { user: User }) {
       </div>
 
       {route === 'schedule' && <SchedulePage tasks={tasks} t={t} lang={lang} onSchedule={schedule} />}
+
+      {route === 'history' && (
+        <History
+          tasks={tasks}
+          categories={categories}
+          t={t}
+          lang={lang}
+          onRestore={toggle}
+          onDelete={remove}
+        />
+      )}
 
       {route === 'settings' && (
         <SettingsPage
@@ -263,7 +285,7 @@ export default function App({ user }: { user: User }) {
                   lang={lang}
                   onToggle={(from) => {
                     if (!task.done) playEffect(effectFor(effects, task.category), from)
-                    setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
+                    toggle(task.id)
                   }}
                   onDelete={() => remove(task)}
               onSchedule={(scheduled) => schedule(task.id, scheduled)}

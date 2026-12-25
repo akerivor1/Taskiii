@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const ROUTES = ['tasks', 'schedule', 'add', 'dump', 'settings'] as const
+export const ROUTES = ['tasks', 'schedule', 'history', 'add', 'dump', 'settings'] as const
 export type Route = (typeof ROUTES)[number]
 
 const current = (): Route => ROUTES.find((r) => window.location.hash === `#/${r}`) ?? 'tasks'

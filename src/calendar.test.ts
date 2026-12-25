@@ -11,6 +11,7 @@ const task: Task = {
   category: '',
   color: '#ffffff',
   scheduled: '2030-12-31T23:30',
+  completedAt: 0,
 }
 
 describe('calendar export', () => {
