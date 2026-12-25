@@ -1,3 +1,4 @@
+import type { AuthStrings } from './authStrings'
 import Avatar from './Avatar'
 import type { EffectSettings as Effects } from './effects'
 import EffectSettings from './EffectSettings'
@@ -14,6 +15,9 @@ type Props = {
   effects: Effects
   onEffects: (effects: Effects) => void
   onSwitchLang: () => void
+  auth: AuthStrings
+  email: string
+  onSignOut: () => void
 }
 
 const card = 'border-line bg-card rounded-3xl border p-4 shadow-sm'
@@ -66,6 +70,15 @@ export default function SettingsPage(props: Props) {
       <button type="button" onClick={props.onSwitchLang} className="field w-full cursor-pointer">
         {t.switchTo}
       </button>
+
+      <div className={`${card} space-y-2`}>
+        <p className="text-muted text-sm">
+          {props.auth.signedInAs} <bdi className="text-ink break-all">{props.email}</bdi>
+        </p>
+        <button type="button" onClick={props.onSignOut} className="field w-full cursor-pointer">
+          {props.auth.signOut}
+        </button>
+      </div>
     </div>
   )
 }

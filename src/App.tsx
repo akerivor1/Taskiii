@@ -1,22 +1,26 @@
+import type { User } from '@supabase/supabase-js'
 import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
+import { authStrings } from './authStrings'
 import BrainDump from './BrainDump'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
 import SettingsPage from './SettingsPage'
+import { supabase } from './supabase'
 import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
 import { sortTasks, type SortBy, type Task } from './tasks'
 import { useRoute, type Route } from './useRoute'
+import { nameKey, tasksKey } from './userStorage'
 import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
 
-const NAME_KEY = 'taskiii.name'
 const THEME_KEY = 'taskiii.theme'
 
-export default function App() {
+export default function App({ user }: { user: User }) {
+  const NAME_KEY = nameKey(user.id)
   const [lang, setLang] = useState<Lang>(() => (readStored(LANG_KEY) === 'en' ? 'en' : 'he'))
-  const { tasks, setTasks, saveFailed } = useStoredTasks()
+  const { tasks, setTasks, saveFailed } = useStoredTasks(tasksKey(user.id))
   const [sortBy, setSortBy] = useState<SortBy>('due')
   const [filter, setFilter] = useState('')
   const [deleted, setDeleted] = useState<Task[]>([])
@@ -38,7 +42,7 @@ export default function App() {
 
   useEffect(() => {
     writeStored(NAME_KEY, name)
-  }, [name])
+  }, [NAME_KEY, name])
 
   // The drawer is for narrow screens; close it if the window grows past them.
   useEffect(() => {
@@ -196,6 +200,12 @@ export default function App() {
           effects={effects}
           onEffects={setEffects}
           onSwitchLang={() => setLang(lang === 'he' ? 'en' : 'he')}
+          auth={authStrings[lang]}
+          email={user.email ?? ''}
+          onSignOut={() => {
+            window.location.hash = ''
+            void supabase.auth.signOut({ scope: 'local' })
+          }}
         />
       )}
 
