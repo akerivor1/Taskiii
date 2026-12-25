@@ -47,3 +47,11 @@ body {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
+
+.effect-piece {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  font-size: 1.4rem;
+  line-height: 1;
+}

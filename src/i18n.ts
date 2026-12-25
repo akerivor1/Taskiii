@@ -4,6 +4,11 @@ export const LANG_KEY = 'taskiii.lang'
 
 const he = {
   subtitle: 'צעד אחד בכל פעם',
+  effects: 'אפקט בסיום משימה',
+  effectAll: 'לכל המשימות',
+  effectByCategory: 'אפקט שונה לפי קטגוריה',
+  effectDefault: 'כמו לכולן',
+  effectNames: { none: 'בלי אפקט', confetti: 'קונפטי', stars: 'כוכבים', balloons: 'בלונים', hearts: 'לבבות' },
   theme: 'ערכת צבעים',
   themeNames: ['מרווה', 'לבנדר', 'ים', 'חול'],
   dumpTitle: 'הראש מלא? לשפוך הכל.',
@@ -49,6 +54,11 @@ const he = {
 
 const en: typeof he = {
   subtitle: 'One step at a time',
+  effects: 'Effect when done',
+  effectAll: 'All tasks',
+  effectByCategory: 'Different effect per category',
+  effectDefault: 'Same as all',
+  effectNames: { none: 'No effect', confetti: 'Confetti', stars: 'Stars', balloons: 'Balloons', hearts: 'Hearts' },
   theme: 'Color theme',
   themeNames: ['Sage', 'Lavender', 'Sea', 'Sand'],
   dumpTitle: 'Head full? Pour it all out.',

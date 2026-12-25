@@ -5,7 +5,7 @@ type Props = {
   task: Task
   t: Strings
   lang: Lang
-  onToggle: () => void
+  onToggle: (from: Element) => void
   onDelete: () => void
 }
 
@@ -37,7 +37,7 @@ export default function TaskItem({ task, t, lang, onToggle, onDelete }: Props) {
         <input
           type="checkbox"
           checked={task.done}
-          onChange={onToggle}
+          onChange={(e) => onToggle(e.target)}
           aria-label={`${task.done ? t.markOpen : t.markDone}: ${task.title}`}
           className="accent-brand size-6 cursor-pointer"
         />

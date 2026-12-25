@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
 import BrainDump from './BrainDump'
+import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
 import Sidebar from './Sidebar'
@@ -20,7 +21,12 @@ export default function App() {
   const [name, setName] = useState(() => readStored(NAME_KEY) ?? '')
   const drawer = useRef<HTMLDialogElement>(null)
   const [theme, setTheme] = useState(() => readStored(THEME_KEY) ?? 'sage')
+  const [effects, setEffects] = useState(() => parseEffects(readStored(EFFECTS_KEY)))
   const t = strings[lang]
+
+  useEffect(() => {
+    writeStored(EFFECTS_KEY, JSON.stringify(effects))
+  }, [effects])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -79,6 +85,8 @@ export default function App() {
     onSwitchLang: () => setLang(lang === 'he' ? 'en' : 'he'),
     theme,
     onTheme: setTheme,
+    effects,
+    onEffects: setEffects,
   }
 
   return (
@@ -195,9 +203,10 @@ export default function App() {
               task={task}
               t={t}
               lang={lang}
-              onToggle={() =>
+              onToggle={(from) => {
+                if (!task.done) playEffect(effectFor(effects, task.category), from)
                 setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
-              }
+              }}
               onDelete={() => remove(task)}
             />
           ))}

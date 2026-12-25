@@ -1,3 +1,5 @@
+import type { EffectSettings as Effects } from './effects'
+import EffectSettings from './EffectSettings'
 import type { Strings } from './i18n'
 import Logo from './Logo'
 
@@ -19,9 +21,11 @@ type Props = {
   onSwitchLang: () => void
   theme: string
   onTheme: (theme: string) => void
+  effects: Effects
+  onEffects: (effects: Effects) => void
 }
 
-export default function Sidebar({ t, name, onName, categories, totalOpen, filter, onFilter, onSwitchLang, theme, onTheme }: Props) {
+export default function Sidebar({ t, name, onName, categories, totalOpen, filter, onFilter, onSwitchLang, theme, onTheme, effects, onEffects }: Props) {
   const initial = [...name.trim()][0]?.toUpperCase()
   const items = [{ value: '', label: t.all, open: totalOpen }].concat(
     categories.map((c) => ({ value: c.name, label: c.name, open: c.open })),
@@ -76,6 +80,8 @@ export default function Sidebar({ t, name, onName, categories, totalOpen, filter
           ))}
         </ul>
       </nav>
+
+      <EffectSettings t={t} categories={categories.map((c) => c.name)} settings={effects} onChange={onEffects} />
 
       <fieldset className="mt-auto">
         <legend className="text-muted mb-2 px-3 text-sm font-semibold">{t.theme}</legend>
