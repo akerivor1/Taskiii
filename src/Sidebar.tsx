@@ -20,6 +20,7 @@ const look = (active: boolean) => (active ? 'bg-brand font-semibold' : 'hover:bg
 export default function Sidebar({ t, name, route, onRoute, categories, totalOpen, filter, onFilter }: Props) {
   const pages: { route: Route; icon: string; label: string }[] = [
     { route: 'tasks', icon: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', label: t.navTasks },
+    { route: 'schedule', icon: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', label: t.navSchedule },
     { route: 'add', icon: 'M12 5v14M5 12h14', label: t.newTask },
     { route: 'dump', icon: 'M5 5h14v10H10l-5 4z', label: t.navDump },
   ]

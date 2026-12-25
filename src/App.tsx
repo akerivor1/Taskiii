@@ -6,7 +6,9 @@ import BrainDump from './BrainDump'
 import { effectFor, EFFECTS_KEY, parseEffects, playEffect } from './effects'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
+import SchedulePage from './Schedule'
 import SettingsPage from './SettingsPage'
+import { sharedText } from './shared'
 import { supabase } from './supabase'
 import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
@@ -30,6 +32,14 @@ export default function App({ user }: { user: User }) {
   const [theme, setTheme] = useState(() => readStored(THEME_KEY) ?? 'sage')
   const [effects, setEffects] = useState(() => parseEffects(readStored(EFFECTS_KEY)))
   const [route, setRoute] = useRoute()
+  // Shared text only fills the brain dump; nothing is added until it is approved.
+  const [shared] = useState(() => sharedText(window.location.search))
+
+  useEffect(() => {
+    if (!shared) return
+    window.history.replaceState(null, '', `${window.location.pathname}#/dump`)
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  }, [shared])
   const t = strings[lang]
 
   useEffect(() => {
@@ -96,7 +106,9 @@ export default function App({ user }: { user: User }) {
       goTo('tasks')
     },
   }
-  const titles: Record<Route, string> = { tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
+  const schedule = (id: string, scheduled: string) =>
+    setTasks((all) => all.map((x) => (x.id === id ? { ...x, scheduled } : x)))
+  const titles: Record<Route, string> = { schedule: t.navSchedule, tasks: t.navTasks, add: t.newTask, dump: t.navDump, settings: t.settings }
 
   return (
     <div className="md:flex">
@@ -165,6 +177,7 @@ export default function App({ user }: { user: User }) {
         <BrainDump
           t={t}
           categories={categories}
+          initialText={shared}
           onApprove={(drafts) => {
             const now = Date.now()
             setTasks((all) => [
@@ -172,6 +185,7 @@ export default function App({ user }: { user: User }) {
               ...drafts.map((draft, i) => ({
                 ...draft,
                 color: '#ffffff',
+              scheduled: '',
                 id: crypto.randomUUID(),
                 done: false,
                 createdAt: now + i,
@@ -194,6 +208,8 @@ export default function App({ user }: { user: User }) {
           }}
         />
       </div>
+
+      {route === 'schedule' && <SchedulePage tasks={tasks} t={t} lang={lang} onSchedule={schedule} />}
 
       {route === 'settings' && (
         <SettingsPage
@@ -250,6 +266,7 @@ export default function App({ user }: { user: User }) {
                     setTasks((all) => all.map((x) => (x.id === task.id ? { ...x, done: !x.done } : x)))
                   }}
                   onDelete={() => remove(task)}
+              onSchedule={(scheduled) => schedule(task.id, scheduled)}
                 />
               ))}
             </ul>

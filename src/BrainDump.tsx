@@ -5,11 +5,12 @@ import { parseDump, type Draft } from './parseDump'
 type Props = {
   t: Strings
   categories: string[]
+  initialText: string
   onApprove: (drafts: Draft[]) => void
 }
 
-export default function BrainDump({ t, categories, onApprove }: Props) {
-  const [text, setText] = useState('')
+export default function BrainDump({ t, categories, initialText, onApprove }: Props) {
+  const [text, setText] = useState(initialText)
   const [drafts, setDrafts] = useState<(Draft & { key: number })[] | null>(null)
 
   const change = (key: number, fields: Partial<Draft>) =>

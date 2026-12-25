@@ -23,3 +23,6 @@ create policy "own tasks" on public.tasks
 
 revoke all on public.tasks from anon;
 grant select, insert, update, delete on public.tasks to authenticated;
+
+-- When the task is planned, as local "YYYY-MM-DDTHH:mm", or '' when it is not.
+alter table public.tasks add column if not exists scheduled text not null default '';

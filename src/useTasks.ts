@@ -8,7 +8,7 @@ import { tasksKey } from './userStorage'
 type Row = Omit<Task, 'createdAt'> & { created_at: number }
 
 const toRow = ({ createdAt, ...task }: Task): Row => ({ ...task, created_at: createdAt })
-const fromRow = ({ id, title, done, created_at, due, category, color }: Row): Task => ({
+const fromRow = ({ id, title, done, created_at, due, category, color, scheduled }: Row): Task => ({
   id,
   title,
   done,
@@ -16,6 +16,7 @@ const fromRow = ({ id, title, done, created_at, due, category, color }: Row): Ta
   due,
   category,
   color,
+  scheduled: scheduled ?? '',
 })
 
 const PAGE = 1000

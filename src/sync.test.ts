@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyPending, diff, remaining } from './sync'
 import type { Task } from './tasks'
 
-const task = (id: string, title = id): Task => ({ id, title, done: false, createdAt: 0, due: '', category: '', color: '#ffffff' })
+const task = (id: string, title = id): Task => ({ id, title, done: false, createdAt: 0, due: '', category: '', color: '#ffffff', scheduled: '' })
 
 describe('sync', () => {
   it('records additions, edits and deletions', () => {
