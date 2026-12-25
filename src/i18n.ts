@@ -4,6 +4,12 @@ export const LANG_KEY = 'taskiii.lang'
 
 const he = {
   subtitle: 'צעד אחד בכל פעם',
+  menu: 'תפריט',
+  close: 'סגירה',
+  profile: 'פרופיל',
+  yourName: 'השם שלך',
+  namePlaceholder: 'איך לקרוא לך?',
+  categories: 'קטגוריות',
   switchTo: 'English',
   newTask: 'משימה חדשה',
   placeholder: 'מה צריך לעשות?',
@@ -34,6 +40,12 @@ const he = {
 
 const en: typeof he = {
   subtitle: 'One step at a time',
+  menu: 'Menu',
+  close: 'Close',
+  profile: 'Profile',
+  yourName: 'Your name',
+  namePlaceholder: 'What should we call you?',
+  categories: 'Categories',
   switchTo: 'עברית',
   newTask: 'New task',
   placeholder: 'What needs doing?',

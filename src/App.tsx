@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
 import { LANG_KEY, strings, type Lang } from './i18n'
+import Logo from './Logo'
+import Sidebar from './Sidebar'
 import TaskItem from './TaskItem'
 import { sortTasks, type SortBy, type Task } from './tasks'
 import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
+
+const NAME_KEY = 'taskiii.name'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (readStored(LANG_KEY) === 'en' ? 'en' : 'he'))
@@ -11,7 +15,21 @@ export default function App() {
   const [sortBy, setSortBy] = useState<SortBy>('due')
   const [filter, setFilter] = useState('')
   const [deleted, setDeleted] = useState<Task[]>([])
+  const [name, setName] = useState(() => readStored(NAME_KEY) ?? '')
+  const drawer = useRef<HTMLDialogElement>(null)
   const t = strings[lang]
+
+  useEffect(() => {
+    writeStored(NAME_KEY, name)
+  }, [name])
+
+  // The drawer is for narrow screens; close it if the window grows past them.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 48rem)')
+    const close = () => wide.matches && drawer.current?.close()
+    wide.addEventListener('change', close)
+    return () => wide.removeEventListener('change', close)
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -38,23 +56,71 @@ export default function App() {
     setDeleted((stack) => stack.slice(0, -1))
   }
 
+  const openIn = (list: Task[]) => list.filter((task) => !task.done).length
+  const sidebar = {
+    t,
+    name,
+    onName: setName,
+    categories: categories.map((c) => ({ name: c, open: openIn(tasks.filter((task) => task.category === c)) })),
+    totalOpen: openIn(tasks),
+    filter: activeFilter,
+    onFilter: (category: string) => {
+      setFilter(category)
+      drawer.current?.close()
+    },
+    onSwitchLang: () => setLang(lang === 'he' ? 'en' : 'he'),
+  }
+
   return (
-    <main className="mx-auto max-w-xl space-y-4 px-4 py-6 pb-28">
-      <header className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-sage text-3xl font-bold" dir="ltr">
-            Taskiii
-          </h1>
-          <p className="text-muted text-sm">{t.subtitle}</p>
+    <div className="md:flex">
+      <aside className="border-line bg-card sticky top-0 hidden h-dvh w-72 shrink-0 overflow-y-auto border-e md:block">
+        <Sidebar {...sidebar} />
+      </aside>
+
+      <dialog
+        ref={drawer}
+        aria-label={t.menu}
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="bg-card text-ink ms-0 me-auto h-dvh max-h-dvh w-72 max-w-[85vw] backdrop:bg-black/30"
+      >
+        <div className="flex h-full flex-col overflow-y-auto">
+          <button
+            type="button"
+            onClick={() => drawer.current?.close()}
+            aria-label={t.close}
+            className="me-2 mt-2 size-11 shrink-0 cursor-pointer self-end text-2xl"
+          >
+            ×
+          </button>
+          <div className="flex-1">
+            <Sidebar {...sidebar} />
+          </div>
         </div>
+      </dialog>
+
+      <main className="mx-auto w-full max-w-xl space-y-4 px-4 py-6 pb-28">
+      <header className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => setLang(lang === 'he' ? 'en' : 'he')}
-          lang={lang === 'he' ? 'en' : 'he'}
-          className="field cursor-pointer text-sm"
+          onClick={() => drawer.current?.showModal()}
+          aria-label={t.menu}
+          className="field grid size-11 cursor-pointer place-items-center !px-0 md:hidden"
         >
-          {t.switchTo}
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
+          </svg>
         </button>
+        <div>
+          <h1 className="text-3xl md:hidden">
+            <Logo />
+          </h1>
+          <p className="text-muted text-sm md:text-lg">{t.subtitle}</p>
+          {activeFilter && (
+            <p dir="auto" className="text-sage font-semibold">
+              {activeFilter}
+            </p>
+          )}
+        </div>
       </header>
 
       {saveFailed && (
@@ -74,24 +140,9 @@ export default function App() {
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted text-sm" aria-live="polite">
-          {t.openCount(visible.filter((task) => !task.done).length)}
+          {t.openCount(openIn(visible))}
         </p>
         <div className="flex flex-wrap gap-2">
-          {categories.length > 0 && (
-            <select
-              className="field max-w-44 text-sm"
-              value={activeFilter}
-              onChange={(e) => setFilter(e.target.value)}
-              aria-label={t.filter}
-            >
-              <option value="">{t.all}</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          )}
           <select
             className="field text-sm"
             value={sortBy}
@@ -135,6 +186,7 @@ export default function App() {
           </button>
         </div>
       )}
-    </main>
+      </main>
+    </div>
   )
 }

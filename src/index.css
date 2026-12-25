@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
+  --font-logo: 'Fredoka', ui-rounded, system-ui, sans-serif;
   --color-canvas: #f4f6f1;
   --color-card: #ffffff;
   --color-ink: #2f3a34;
