@@ -2,36 +2,40 @@
 
 @theme {
   --font-logo: 'Fredoka', ui-rounded, system-ui, sans-serif;
-  --color-canvas: #f3f5f1;
+  --color-brand: #bfdcc8;
+  --color-brand-ink: #47745a;
+  --color-canvas: #f7fbf7;
+  --color-line: color-mix(in srgb, #bfdcc8 55%, white);
+  --color-brand-soft: color-mix(in srgb, #bfdcc8 35%, white);
   --color-card: #ffffff;
-  --color-ink: #232825;
-  --color-muted: #66736b;
-  --color-line: color-mix(in srgb, #4f6f5c 16%, white);
-  --color-brand: #4f6f5c;
-  --color-brand-soft: color-mix(in srgb, #4f6f5c 14%, white);
+  --color-ink: #2f3633;
+  --color-muted: #646f69;
   --color-warm: #8a5a1f;
-  --color-warm-soft: #f8ecd9;
+  --color-warm-soft: #fbeedb;
 }
 
 :root[data-theme='lavender'] {
-  --color-brand: #655c8c;
-  --color-canvas: #f5f3f8;
-  --color-line: color-mix(in srgb, #655c8c 16%, white);
-  --color-brand-soft: color-mix(in srgb, #655c8c 14%, white);
+  --color-brand: #d6ccf0;
+  --color-brand-ink: #665a94;
+  --color-canvas: #f9f7fd;
+  --color-line: color-mix(in srgb, #d6ccf0 55%, white);
+  --color-brand-soft: color-mix(in srgb, #d6ccf0 35%, white);
 }
 
 :root[data-theme='sea'] {
-  --color-brand: #3e6b78;
-  --color-canvas: #eff5f6;
-  --color-line: color-mix(in srgb, #3e6b78 16%, white);
-  --color-brand-soft: color-mix(in srgb, #3e6b78 14%, white);
+  --color-brand: #bcdde8;
+  --color-brand-ink: #3d6c7c;
+  --color-canvas: #f5fbfc;
+  --color-line: color-mix(in srgb, #bcdde8 55%, white);
+  --color-brand-soft: color-mix(in srgb, #bcdde8 35%, white);
 }
 
 :root[data-theme='sand'] {
-  --color-brand: #8a5e45;
-  --color-canvas: #f8f4ee;
-  --color-line: color-mix(in srgb, #8a5e45 16%, white);
-  --color-brand-soft: color-mix(in srgb, #8a5e45 14%, white);
+  --color-brand: #f5d6c2;
+  --color-brand-ink: #8f5c41;
+  --color-canvas: #fdf9f6;
+  --color-line: color-mix(in srgb, #f5d6c2 55%, white);
+  --color-brand-soft: color-mix(in srgb, #f5d6c2 35%, white);
 }
 
 body {
@@ -44,6 +48,14 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-brand-ink);
   outline-offset: 2px;
+}
+
+.effect-piece {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  font-size: 1.4rem;
+  line-height: 1;
 }

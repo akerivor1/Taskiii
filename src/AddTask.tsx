@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Strings } from './i18n'
-import type { Task } from './tasks'
+import { textOn, type Task } from './tasks'
 
 const COLORS = ['#ffffff', '#dceadf', '#d8e9f3', '#e5e0f3', '#fbe5d3', '#f4eedc']
 
@@ -41,7 +41,7 @@ export default function AddTask({ t, categories, onAdd }: Props) {
         <button
           type="submit"
           disabled={!title.trim()}
-          className="bg-brand min-h-11 rounded-xl px-5 font-semibold text-white disabled:opacity-50"
+          className="bg-brand min-h-11 rounded-xl px-5 font-semibold text-ink disabled:opacity-50"
         >
           {t.add}
         </button>
@@ -80,18 +80,31 @@ export default function AddTask({ t, categories, onAdd }: Props) {
             onClick={() => setColor(c)}
             aria-label={t.colorNames[i]}
             aria-pressed={color === c}
-            className={`size-9 rounded-full border ${color === c ? 'border-brand ring-brand ring-2' : 'border-line'}`}
+            className={`size-9 rounded-full border ${color === c ? 'border-brand-ink ring-brand-ink ring-2' : 'border-line'}`}
             style={{ backgroundColor: c }}
           />
         ))}
-        <input
-          type="color"
-          value={color}
-          onChange={(e) => setColor(e.target.value)}
-          aria-label={t.customColor}
+        {/* The native color field stays clickable but invisible, under an eyedropper icon. */}
+        <label
           title={t.customColor}
-          className={`h-9 w-12 cursor-pointer rounded-lg ${custom ? 'ring-brand ring-2' : ''}`}
-        />
+          className={`border-line has-focus-visible:outline-brand-ink relative grid size-9 cursor-pointer place-items-center rounded-full border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${custom ? 'ring-brand-ink ring-2' : ''}`}
+          style={{ backgroundColor: custom ? color : undefined, color: custom ? textOn(color) : undefined }}
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path
+              d="M14.5 5.5l4 4M17 3.5a2.1 2.1 0 013.500 3.5l-3 3-3.500-3.500zM15 8l-9 9-1 3 3-1 9-9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <input
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            aria-label={t.customColor}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          />
+        </label>
       </fieldset>
     </form>
   )

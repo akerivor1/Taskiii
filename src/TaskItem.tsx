@@ -1,18 +1,12 @@
 import type { Lang, Strings } from './i18n'
-import { localDate, type Task } from './tasks'
+import { localDate, textOn, type Task } from './tasks'
 
 type Props = {
   task: Task
   t: Strings
   lang: Lang
-  onToggle: () => void
+  onToggle: (from: Element) => void
   onDelete: () => void
-}
-
-/** Dark or light text, whichever reads better on a user-picked background. */
-function textOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? '#232825' : '#ffffff'
 }
 
 export default function TaskItem({ task, t, lang, onToggle, onDelete }: Props) {
@@ -37,9 +31,9 @@ export default function TaskItem({ task, t, lang, onToggle, onDelete }: Props) {
         <input
           type="checkbox"
           checked={task.done}
-          onChange={onToggle}
+          onChange={(e) => onToggle(e.target)}
           aria-label={`${task.done ? t.markOpen : t.markDone}: ${task.title}`}
-          className="accent-brand size-6 cursor-pointer"
+          className="accent-brand-ink size-6 cursor-pointer"
         />
       </label>
 
