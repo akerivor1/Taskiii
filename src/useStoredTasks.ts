@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { parseTasks, STORAGE_KEY, type Task } from './tasks'
+import { parseTasks, type Task } from './tasks'
 
-// Temporary browser storage, to be replaced by Supabase.
+// Temporary browser storage, to be replaced by a Supabase table.
 export function readStored(key: string): string | null {
   try {
     return localStorage.getItem(key)
@@ -19,22 +19,22 @@ export function writeStored(key: string, value: string): boolean {
   }
 }
 
-export function useStoredTasks() {
-  const [tasks, setTasks] = useState<Task[]>(() => parseTasks(readStored(STORAGE_KEY)))
+export function useStoredTasks(storageKey: string) {
+  const [tasks, setTasks] = useState<Task[]>(() => parseTasks(readStored(storageKey)))
   const [saveFailed, setSaveFailed] = useState(false)
 
   useEffect(() => {
-    setSaveFailed(!writeStored(STORAGE_KEY, JSON.stringify(tasks)))
-  }, [tasks])
+    setSaveFailed(!writeStored(storageKey, JSON.stringify(tasks)))
+  }, [storageKey, tasks])
 
   // Keeps two open tabs from overwriting each other's changes.
   useEffect(() => {
     const sync = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) setTasks(parseTasks(e.newValue))
+      if (e.key === storageKey) setTasks(parseTasks(e.newValue))
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
-  }, [])
+  }, [storageKey])
 
   return { tasks, setTasks, saveFailed }
 }
