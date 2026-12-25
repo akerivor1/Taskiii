@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import AddTask from './AddTask'
+import BrainDump from './BrainDump'
 import { LANG_KEY, strings, type Lang } from './i18n'
 import Logo from './Logo'
 import Sidebar from './Sidebar'
@@ -8,6 +9,7 @@ import { sortTasks, type SortBy, type Task } from './tasks'
 import { readStored, useStoredTasks, writeStored } from './useStoredTasks'
 
 const NAME_KEY = 'taskiii.name'
+const THEME_KEY = 'taskiii.theme'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(() => (readStored(LANG_KEY) === 'en' ? 'en' : 'he'))
@@ -17,7 +19,13 @@ export default function App() {
   const [deleted, setDeleted] = useState<Task[]>([])
   const [name, setName] = useState(() => readStored(NAME_KEY) ?? '')
   const drawer = useRef<HTMLDialogElement>(null)
+  const [theme, setTheme] = useState(() => readStored(THEME_KEY) ?? 'sage')
   const t = strings[lang]
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    writeStored(THEME_KEY, theme)
+  }, [theme])
 
   useEffect(() => {
     writeStored(NAME_KEY, name)
@@ -69,6 +77,8 @@ export default function App() {
       drawer.current?.close()
     },
     onSwitchLang: () => setLang(lang === 'he' ? 'en' : 'he'),
+    theme,
+    onTheme: setTheme,
   }
 
   return (
@@ -116,7 +126,7 @@ export default function App() {
           </h1>
           <p className="text-muted text-sm md:text-lg">{t.subtitle}</p>
           {activeFilter && (
-            <p dir="auto" className="text-sage font-semibold">
+            <p dir="auto" className="text-brand font-semibold">
               {activeFilter}
             </p>
           )}
@@ -128,6 +138,25 @@ export default function App() {
           {t.saveFailed}
         </p>
       )}
+
+      <BrainDump
+        t={t}
+        categories={categories}
+        onApprove={(drafts) => {
+          const now = Date.now()
+          setTasks((all) => [
+            ...all,
+            ...drafts.map((draft, i) => ({
+              ...draft,
+              color: '#ffffff',
+              id: crypto.randomUUID(),
+              done: false,
+              createdAt: now + i,
+            })),
+          ])
+          setFilter('')
+        }}
+      />
 
       <AddTask
         t={t}
